@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Todo App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        category: {
+                            indigo: '#6366f1',
+                            emerald: '#10b981',
+                            amber: '#f59e0b',
+                            rose: '#f43f5e',
+                            sky: '#0ea5e9',
+                            violet: '#8b5cf6',
+                            pink: '#ec4899',
+                            cyan: '#06b6d4'
+                        }
+                    },
+                    animation: {
+                        'confetti-fall': 'confettiFall 3s ease-out forwards',
+                        'checkmark-bounce': 'checkmarkBounce 0.4s ease-out',
+                        'card-glow': 'cardGlow 0.6s ease-out',
+                        'slide-away': 'slideAway 0.5s ease-out forwards',
+                        'progress-fill': 'progressFill 1.5s ease-out forwards',
+                        'pulse-glow': 'pulseGlow 2s ease-in-out infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                        'blob': 'blob 7s infinite',
+                    },
+                    keyframes: {
+                        confettiFall: {
+                            '0%': { transform: 'translateY(-100vh) rotate(0deg)', opacity: '1' },
+                            '100%': { transform: 'translateY(100vh) rotate(720deg)', opacity: '0' },
+                        },
+                        checkmarkBounce: {
+                            '0%, 100%': { transform: 'scale(1)' },
+                            '50%': { transform: 'scale(1.3)' },
+                        },
+                        cardGlow: {
+                            '0%': { boxShadow: '0 0 0 0 rgba(139, 92, 246, 0.4)' },
+                            '70%': { boxShadow: '0 0 0 10px rgba(139, 92, 246, 0)' },
+                            '100%': { boxShadow: '0 0 0 0 rgba(139, 92, 246, 0)' },
+                        },
+                        slideAway: {
+                            'to': { transform: 'translateX(100%)', opacity: '0' },
+                        },
+                        progressFill: {
+                            'from': { strokeDashoffset: '440' },
+                            'to': { strokeDashoffset: '110' },
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { opacity: '0.3' },
+                            '50%': { opacity: '0.6' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+                            '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+                            '100%': { transform: 'translate(0px, 0px) scale(1)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(139, 92, 246, 0.3);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(139, 92, 246, 0.5);
+        }
+
+        /* Hide scrollbar for category chips but keep functionality */
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Masonry layout fixes */
+        .masonry-grid {
+            column-count: 1;
+            column-gap: 1rem;
+        }
+        @media (min-width: 768px) {
+            .masonry-grid {
+                column-count: 2;
+            }
+        }
+        @media (min-width: 1024px) {
+            .masonry-grid {
+                column-count: 3;
+            }
+        }
+        .masonry-item {
+            break-inside: avoid;
+            margin-bottom: 1rem;
+        }
+
+        /* Glass effect */
+        .glass {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .dark .glass {
+            background: rgba(15, 23, 42, 0.8);
+        }
+
+        /* Checkbox custom style */
+        .custom-checkbox {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 1.25rem;
+            height: 1.25rem;
+            border: 2px solid #cbd5e1;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .dark .custom-checkbox {
+            border-color: #475569;
+        }
+        .custom-checkbox:checked {
+            background: linear-gradient(135deg, #8b5cf6, #a855f7);
+            border-color: #8b5cf6;
+        }
+        .custom-checkbox:checked::after {
+            content: '';
+            position: absolute;
+            left: 0.3rem;
+            top: 0.1rem;
+            width: 0.3rem;
+            height: 0.6rem;
+            border: solid white;
+            border-width: 0 0.15rem 0.15rem 0;
+            transform: rotate(45deg);
+        }
+
+        /* Dotted pattern */
+        .dot-pattern {
+            background-image: radial-gradient(circle, rgba(255,255,255,0.2) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* Priority gradient borders */
+        .priority-high {
+            border-left: 4px solid;
+            border-image: linear-gradient(to bottom, #f43f5e, #ec4899) 1;
+        }
+        .priority-medium {
+            border-left: 4px solid;
+            border-image: linear-gradient(to bottom, #f59e0b, #f97316) 1;
+        }
+        .priority-low {
+            border-left: 4px solid;
+            border-image: linear-gradient(to bottom, #10b981, #14b8a6) 1;
+        }
+    </style>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-50 via-violet-50/20 to-purple-50/20 dark:from-slate-900 dark:via-slate-900 dark:to-slate-900 transition-colors duration-300">
+
+    <!-- Header -->
+    <header class="glass dark:glass border-b border-slate-200/50 dark:border-slate-700/50 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center shadow-lg shadow-violet-500/30">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6 text-white">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold bg-gradient-to-r from-violet-600 to-purple-600 dark:from-violet-400 dark:to-purple-400 bg-clip-text text-transparent">Todo App</h1>
+                        <small class="text-slate-500 dark:text-slate-400">Welcome, <span id="headerUsername" class="font-medium text-violet-600 dark:text-violet-400">User</span></small>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <!-- Dark Mode Toggle -->
+                    <button onclick="toggleDarkMode()" class="relative w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all duration-200 flex items-center justify-center shadow-md hover:shadow-lg" id="darkModeToggle" aria-label="Toggle dark mode">
+                        <span id="darkModeIcon">
+                            <!-- Moon icon -->
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-slate-600 dark:text-slate-400 hidden dark:block">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+                            </svg>
+                            <!-- Sun icon -->
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-amber-500 block dark:hidden">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+                            </svg>
+                        </span>
+                    </button>
+                    <button onclick="logout()" class="w-10 h-10 rounded-xl bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 transition-all duration-200 flex items-center justify-center shadow-lg shadow-rose-500/30 hover:shadow-xl hover:shadow-rose-500/40 hover:scale-105" aria-label="Logout">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-white">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content - Bento Grid -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+
+            <!-- Alert Container -->
+            <div id="alertContainer" class="col-span-full"></div>
+
+            <!-- Greeting Card - Spans full width on mobile, 3 columns on desktop -->
+            <div class="col-span-full lg:col-span-3">
+                <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 shadow-xl shadow-violet-500/30 p-6 sm:p-8">
+                    <!-- Dot pattern overlay -->
+                    <div class="absolute inset-0 dot-pattern opacity-30"></div>
+                    <!-- Floating blobs -->
+                    <div class="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl animate-blob"></div>
+                    <div class="absolute bottom-0 left-0 w-48 h-48 bg-purple-300/20 rounded-full blur-2xl animate-blob" style="animation-delay: 1s;"></div>
+
+                    <div class="relative z-10">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span id="greetingEmoji" class="text-4xl animate-float">☀️</span>
+                            <h2 id="greetingText" class="text-2xl sm:text-3xl font-bold text-white">Good Morning!</h2>
+                        </div>
+                        <p class="text-violet-100 mb-6 max-w-lg">Ready to crush your goals today? You've got <span id="activeTodosCount" class="font-bold text-white">0</span> tasks waiting for you.</p>
+
+                        <!-- Quick Stats Badges -->
+                        <div class="flex flex-wrap gap-3">
+                            <div class="glass rounded-2xl px-4 py-2 flex items-center gap-2">
+                                <div class="w-8 h-8 rounded-lg bg-emerald-500/20 flex items-center justify-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 text-emerald-600">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400">Completed</p>
+                                    <p id="completedBadge" class="text-sm font-bold text-slate-800 dark:text-slate-200">0</p>
+                                </div>
+                            </div>
+                            <div class="glass rounded-2xl px-4 py-2 flex items-center gap-2">
+                                <div class="w-8 h-8 rounded-lg bg-amber-500/20 flex items-center justify-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 text-amber-600">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400">In Progress</p>
+                                    <p id="activeBadge" class="text-sm font-bold text-slate-800 dark:text-slate-200">0</p>
+                                </div>
+                            </div>
+                            <div class="glass rounded-2xl px-4 py-2 flex items-center gap-2">
+                                <div class="w-8 h-8 rounded-lg bg-rose-500/20 flex items-center justify-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 text-rose-600">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400">High Priority</p>
+                                    <p id="highPriorityBadge" class="text-sm font-bold text-slate-800 dark:text-slate-200">0</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Ring Card - Tall box on right -->
+            <div class="col-span-full lg:col-span-1">
+                <div class="h-full bg-white dark:bg-slate-800 rounded-3xl shadow-lg shadow-violet-500/10 dark:shadow-violet-500/5 p-6 flex flex-col items-center justify-center">
+                    <h3 class="text-lg font-semibold text-slate-800 dark:text-slate-200 mb-4">Your Progress</h3>
+                    <div class="relative">
+                        <svg class="w-32 h-32 transform -rotate-90" viewBox="0 0 160 160">
+                            <!-- Background circle -->
+                            <circle cx="80" cy="80" r="70" fill="none" stroke="currentColor" stroke-width="12" class="text-slate-100 dark:text-slate-700"/>
+                            <!-- Progress circle -->
+                            <circle id="progressCircle" cx="80" cy="80" r="70" fill="none" stroke="url(#gradient)" stroke-width="12" stroke-linecap="round" stroke-dasharray="0" stroke-dashoffset="0" class="transition-all duration-1000 ease-out"/>
+                            <!-- Gradient definition -->
+                            <defs>
+                                <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#8b5cf6"/>
+                                    <stop offset="100%" stop-color="#a855f7"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <span id="progressPercent" class="text-3xl font-bold bg-gradient-to-r from-violet-600 to-purple-600 bg-clip-text text-transparent">0%</span>
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-3 text-center">Keep up the great work!</p>
+                </div>
+            </div>
+
+            <!-- Category Filter Chips -->
+            <div class="col-span-full">
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3 pb-2">
+                    <button onclick="filterByCategory('')" class="category-chip active flex-shrink-0 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-gradient-to-r from-violet-500 to-purple-500 text-white font-medium text-sm shadow-lg shadow-violet-500/30 hover:shadow-xl hover:shadow-violet-500/40 transition-all duration-200 hover:scale-105" data-category="">
+                        All Tasks
+                        <span id="allCount" class="ml-1 sm:ml-2 bg-white/20 px-1.5 py-0.5 sm:px-2 sm:py-0.5 rounded-full text-xs sm:text-sm">0</span>
+                    </button>
+                    <div id="categoryChips" class="flex flex-wrap items-center gap-2 sm:gap-3 flex-grow">
+                        <!-- Category chips will be rendered here -->
+                    </div>
+                </div>
+                <!-- Add Category Input - Full width on mobile -->
+                <div class="mt-2 flex sm:hidden">
+                    <div class="relative w-full">
+                        <input type="text" id="quickCategoryName" placeholder="+ New category" class="w-full px-4 py-2 rounded-full border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500 dark:bg-slate-800 dark:text-white">
+                        <button onclick="quickAddCategory()" class="absolute right-1 top-1/2 -translate-y-1/2 px-3 py-1 rounded-full bg-gradient-to-r from-violet-500 to-purple-500 text-white text-sm font-medium hover:shadow-lg transition-all">
+                            Add
+                        </button>
+                    </div>
+                </div>
+                <!-- Desktop add category inline -->
+                <div class="hidden sm:flex flex-shrink-0 relative mt-2">
+                    <input type="text" id="quickCategoryNameDesktop" placeholder="New category" class="w-32 px-4 py-2 rounded-full border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500 dark:bg-slate-800 dark:text-white pr-10">
+                    <button onclick="quickAddCategoryDesktop()" class="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-gradient-to-r from-violet-500 to-purple-500 text-white flex items-center justify-center hover:shadow-lg transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3 h-3">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter Controls - Mini bar -->
+            <div class="col-span-full">
+                <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-xl rounded-2xl shadow-lg border border-slate-200/50 dark:border-slate-700/50 p-3 sm:p-4">
+                    <div class="flex flex-col sm:flex-row sm:flex-wrap items-start sm:items-center gap-3">
+                        <div class="flex items-center gap-2 w-full sm:w-auto">
+                            <label class="text-sm font-medium text-slate-600 dark:text-slate-400 whitespace-nowrap">Priority:</label>
+                            <select class="flex-grow sm:flex-grow-0 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500 dark:bg-slate-700 dark:text-white bg-slate-50" id="filterPriority">
+                                <option value="">All</option>
+                                <option value="LOW">Low</option>
+                                <option value="MEDIUM">Medium</option>
+                                <option value="HIGH">High</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center gap-2 w-full sm:w-auto">
+                            <label class="text-sm font-medium text-slate-600 dark:text-slate-400 whitespace-nowrap">Status:</label>
+                            <select class="flex-grow sm:flex-grow-0 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500 dark:bg-slate-700 dark:text-white bg-slate-50" id="filterStatus">
+                                <option value="">All</option>
+                                <option value="active">Active</option>
+                                <option value="completed">Completed</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center gap-2 w-full sm:w-auto">
+                            <label class="text-sm font-medium text-slate-600 dark:text-slate-400 whitespace-nowrap">Sort:</label>
+                            <select class="flex-grow sm:flex-grow-0 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500 dark:bg-slate-700 dark:text-white bg-slate-50" id="sortBy">
+                                <option value="dueDate">Due Date</option>
+                                <option value="priority">Priority</option>
+                                <option value="createdDate">Created</option>
+                                <option value="title">Title</option>
+                            </select>
+                        </div>
+                        <div class="flex-grow sm:hidden"></div>
+                        <button onclick="openModal()" class="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-violet-500 to-purple-500 text-white font-medium shadow-lg shadow-violet-500/30 hover:shadow-xl hover:shadow-violet-500/40 transition-all duration-200 hover:scale-105">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                            </svg>
+                            Add Todo
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Todo Masonry Grid -->
+            <div class="col-span-full">
+                <div id="todoList" class="masonry-grid">
+                    <!-- Todos will be loaded here -->
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Glassmorphism Modal -->
+    <div id="addTodoModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden" role="dialog" aria-modal="true">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/50 dark:border-slate-700/50 w-full max-w-md transform transition-all duration-300 scale-95 opacity-0" id="modalContent">
+                <div class="flex justify-between items-center px-6 py-4 border-b border-slate-200/50 dark:border-slate-700/50">
+                    <h5 class="text-lg font-semibold text-slate-800 dark:text-slate-100" id="todoModalTitle">Add New Todo</h5>
+                    <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-slate-500 dark:text-slate-400">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="px-6 py-4">
+                    <form id="todoForm">
+                        <input type="hidden" id="todoId">
+                        <div class="mb-4">
+                            <label for="todoTitle" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Title *</label>
+                            <input type="text" class="w-full border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500 dark:bg-slate-700/50 dark:text-white bg-slate-50" id="todoTitle" required placeholder="What needs to be done?">
+                        </div>
+                        <div class="mb-4">
+                            <label for="todoDescription" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Description</label>
+                            <textarea class="w-full border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500 dark:bg-slate-700/50 dark:text-white bg-slate-50 resize-none" id="todoDescription" rows="3" placeholder="Add some details..."></textarea>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label for="todoPriority" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Priority</label>
+                                <select class="w-full border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500 dark:bg-slate-700/50 dark:text-white bg-slate-50" id="todoPriority">
+                                    <option value="LOW">Low</option>
+                                    <option value="MEDIUM" selected>Medium</option>
+                                    <option value="HIGH">High</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="todoCategory" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Category</label>
+                                <select class="w-full border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500 dark:bg-slate-700/50 dark:text-white bg-slate-50" id="todoCategory">
+                                    <option value="">No Category</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label for="todoDueDate" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Due Date</label>
+                            <input type="date" class="w-full border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-violet-500 dark:bg-slate-700/50 dark:text-white bg-slate-50" id="todoDueDate">
+                        </div>
+                    </form>
+                </div>
+                <div class="flex justify-end gap-3 px-6 py-4 border-t border-slate-200/50 dark:border-slate-700/50">
+                    <button type="button" onclick="closeModal()" class="px-5 py-2.5 text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-700/50 rounded-xl text-sm font-medium hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors">Cancel</button>
+                    <button type="button" onclick="saveTodo()" class="px-5 py-2.5 text-white bg-gradient-to-r from-violet-500 to-purple-500 rounded-xl text-sm font-medium shadow-lg shadow-violet-500/30 hover:shadow-xl hover:shadow-violet-500/40 transition-all hover:scale-105">Save Todo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments :: footer}"></div>
+
+    <script th:src="@{/js/app.js}"></script>
+    <script>
+        let currentTodoId = null;
+        let todos = [];
+        let categories = [];
+        let selectedCategory = '';
+
+        // Category color gradients
+        const categoryGradients = [
+            'from-violet-500 to-purple-500',
+            'from-sky-500 to-blue-500',
+            'from-emerald-500 to-teal-500',
+            'from-rose-500 to-pink-500',
+            'from-amber-500 to-orange-500',
+            'from-cyan-500 to-blue-500'
+        ];
+
+        // Category shadow colors
+        const categoryShadows = [
+            'shadow-violet-500/30',
+            'shadow-sky-500/30',
+            'shadow-emerald-500/30',
+            'shadow-rose-500/30',
+            'shadow-amber-500/30',
+            'shadow-cyan-500/30'
+        ];
+
+        const categoryBorderColors = [
+            'border-violet-500',
+            'border-sky-500',
+            'border-emerald-500',
+            'border-rose-500',
+            'border-amber-500',
+            'border-cyan-500'
+        ];
+
+        function getCategoryColor(index) {
+            return categoryGradients[index % categoryGradients.length];
+        }
+
+        function getCategoryShadow(index) {
+            return categoryShadows[index % categoryShadows.length];
+        }
+
+        function getCategoryBorder(index) {
+            return categoryBorderColors[index % categoryBorderColors.length];
+        }
+
+        // Dark Mode Functions
+        function initDarkMode() {
+            const darkMode = localStorage.getItem('darkMode');
+            const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+            if (darkMode === 'true' || (!darkMode && systemPrefersDark)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            const isDark = html.classList.toggle('dark');
+            localStorage.setItem('darkMode', isDark ? 'true' : 'false');
+        }
+
+        // Initialize dark mode on page load
+        initDarkMode();
+
+        // Update greeting based on time
+        function updateGreeting() {
+            const hour = new Date().getHours();
+            const greetingText = document.getElementById('greetingText');
+            const greetingEmoji = document.getElementById('greetingEmoji');
+
+            let greeting, emoji;
+            if (hour >= 5 && hour < 12) {
+                greeting = 'Good Morning!';
+                emoji = '🌅';
+            } else if (hour >= 12 && hour < 17) {
+                greeting = 'Good Afternoon!';
+                emoji = '☀️';
+            } else if (hour >= 17 && hour < 21) {
+                greeting = 'Good Evening!';
+                emoji = '🌆';
+            } else {
+                greeting = 'Good Night!';
+                emoji = '🌙';
+            }
+
+            greetingText.textContent = greeting;
+            greetingEmoji.textContent = emoji;
+        }
+
+        // Update progress rings
+        function updateProgressRings() {
+            const total = todos.length;
+            const completed = todos.filter(t => t.completed).length;
+            const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+            const progressCircle = document.getElementById('progressCircle');
+            const progressPercent = document.getElementById('progressPercent');
+
+            // Use exact circumference value (2 * PI * 70)
+            const circumference = 439.82;
+            const offset = circumference - (percent / 100) * circumference;
+
+            progressCircle.style.strokeDasharray = circumference;
+            progressCircle.style.strokeDashoffset = offset;
+            progressPercent.textContent = `${percent}%`;
+        }
+
+        // Render category chips
+        function renderCategoryChips() {
+            const container = document.getElementById('categoryChips');
+            const allCount = document.getElementById('allCount');
+
+            // Update "All Tasks" count
+            allCount.textContent = todos.length;
+
+            if (categories.length === 0) {
+                container.innerHTML = '';
+                return;
+            }
+
+            container.innerHTML = categories.map((cat, index) => {
+                const count = todos.filter(t => t.categoryId === cat.id).length;
+                const gradient = getCategoryColor(index);
+                const shadow = getCategoryShadow(index);
+                const isActive = selectedCategory === cat.id ? 'active' : '';
+
+                return `
+                    <button onclick="filterByCategory('${cat.id}')" class="category-chip ${isActive} flex-shrink-0 px-4 py-2 rounded-full bg-gradient-to-r ${gradient} text-white font-medium shadow-lg ${shadow} hover:shadow-xl transition-all duration-200 hover:scale-105" data-category="${cat.id}">
+                        ${escapeHtml(cat.name)}
+                        <span class="ml-2 bg-white/20 px-2 py-0.5 rounded-full text-sm">${count}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // Filter by category
+        function filterByCategory(categoryId) {
+            selectedCategory = categoryId;
+
+            // Update active state on chips
+            document.querySelectorAll('.category-chip').forEach(chip => {
+                if (chip.dataset.category === categoryId) {
+                    chip.classList.add('active', 'ring-2', 'ring-white', 'ring-offset-2', 'ring-offset-violet-500');
+                } else {
+                    chip.classList.remove('active', 'ring-2', 'ring-white', 'ring-offset-2', 'ring-offset-violet-500');
+                }
+            });
+
+            loadTodos();
+        }
+
+        // Quick add category (mobile)
+        async function quickAddCategory() {
+            const input = document.getElementById('quickCategoryName');
+            const name = input.value.trim();
+            if (!name) return;
+
+            try {
+                const response = await fetch('/api/categories/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + localStorage.getItem('token')
+                    },
+                    body: JSON.stringify({ name })
+                });
+
+                if (response.ok) {
+                    input.value = '';
+                    showAlert('success', 'Category created successfully');
+                    await loadCategories();
+                } else {
+                    const error = await response.json();
+                    showAlert('error', error.message || 'Failed to create category');
+                }
+            } catch (error) {
+                console.error('Error creating category:', error);
+                showAlert('error', 'An error occurred');
+            }
+        }
+
+        // Quick add category (desktop)
+        async function quickAddCategoryDesktop() {
+            const input = document.getElementById('quickCategoryNameDesktop');
+            const name = input.value.trim();
+            if (!name) return;
+
+            try {
+                const response = await fetch('/api/categories/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + localStorage.getItem('token')
+                    },
+                    body: JSON.stringify({ name })
+                });
+
+                if (response.ok) {
+                    input.value = '';
+                    showAlert('success', 'Category created successfully');
+                    await loadCategories();
+                } else {
+                    const error = await response.json();
+                    showAlert('error', error.message || 'Failed to create category');
+                }
+            } catch (error) {
+                console.error('Error creating category:', error);
+                showAlert('error', 'An error occurred');
+            }
+        }
+
+        // Render todos with masonry layout
+        function renderTodos() {
+            const todoList = document.getElementById('todoList');
+
+            // Update stats
+            const total = todos.length;
+            const completed = todos.filter(t => t.completed).length;
+            const active = total - completed;
+            const highPriority = todos.filter(t => t.priority === 'HIGH' && !t.completed).length;
+
+            document.getElementById('activeTodosCount').textContent = active;
+            document.getElementById('completedBadge').textContent = completed;
+            document.getElementById('activeBadge').textContent = active;
+            document.getElementById('highPriorityBadge').textContent = highPriority;
+
+            updateProgressRings();
+            renderCategoryChips();
+
+            if (todos.length === 0) {
+                renderEmptyState();
+                return;
+            }
+
+            const priorityGradients = {
+                'HIGH': 'from-rose-500 to-pink-500',
+                'MEDIUM': 'from-amber-500 to-orange-500',
+                'LOW': 'from-emerald-500 to-teal-500'
+            };
+
+            const priorityClasses = {
+                'HIGH': 'priority-high',
+                'MEDIUM': 'priority-medium',
+                'LOW': 'priority-low'
+            };
+
+            todoList.innerHTML = todos.map(todo => {
+                const catIndex = categories.findIndex(c => c.id === todo.categoryId);
+                const catGradient = todo.categoryId ? getCategoryColor(catIndex) : 'from-slate-400 to-slate-500';
+                const categoryName = todo.categoryName || 'No Category';
+
+                return `
+                    <div class="masonry-item group" data-id="${todo.id}" id="todo-${todo.id}">
+                        <div class="todo-card bg-white dark:bg-slate-800 rounded-2xl shadow-lg hover:shadow-xl hover:-translate-y-1 transition-all duration-300 p-4 ${priorityClasses[todo.priority]} relative overflow-hidden">
+                            <!-- Category indicator bar -->
+                            <div class="absolute top-0 left-0 w-1 h-full bg-gradient-to-b ${catGradient}"></div>
+
+                            <div class="pl-3">
+                                <div class="flex items-start gap-3 mb-2">
+                                    <input type="checkbox"
+                                           class="custom-checkbox flex-shrink-0 mt-1"
+                                           ${todo.completed ? 'checked' : ''}
+                                           onchange="toggleTodoWithAnimation(${todo.id})">
+                                    <div class="flex-grow min-w-0">
+                                        <h5 class="font-semibold text-base ${todo.completed ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100'}">
+                                            ${escapeHtml(todo.title)}
+                                        </h5>
+                                        ${todo.description ? `<p class="text-slate-500 dark:text-slate-400 text-sm mt-1 line-clamp-2">${escapeHtml(todo.description)}</p>` : ''}
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-wrap items-center gap-2 mt-3">
+                                    <!-- Priority Badge -->
+                                    <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-gradient-to-r ${priorityGradients[todo.priority]} text-white shadow-sm">
+                                        ${todo.priority}
+                                    </span>
+
+                                    <!-- Category Pill -->
+                                    ${todo.categoryId ? `
+                                        <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-gradient-to-r ${catGradient} text-white shadow-sm">
+                                            ${escapeHtml(categoryName)}
+                                        </span>
+                                    ` : ''}
+
+                                    <!-- Due Date -->
+                                    ${todo.dueDate ? `
+                                        <span class="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-3.5 h-3.5">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+                                            </svg>
+                                            ${formatDate(todo.dueDate)}
+                                        </span>
+                                    ` : ''}
+                                </div>
+
+                                <!-- Action buttons - show on hover -->
+                                <div class="flex gap-2 mt-3 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                                    <button type="button" class="flex-1 flex items-center justify-center gap-1 px-3 py-1.5 rounded-xl bg-violet-50 dark:bg-violet-900/30 text-violet-600 dark:text-violet-400 text-sm font-medium hover:bg-violet-100 dark:hover:bg-violet-900/50 transition-colors" onclick="editTodo(${todo.id})">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
+                                        </svg>
+                                        Edit
+                                    </button>
+                                    <button type="button" class="flex-1 flex items-center justify-center gap-1 px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 text-sm font-medium hover:bg-rose-100 dark:hover:bg-rose-900/50 transition-colors" onclick="deleteTodo(${todo.id})">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                                        </svg>
+                                        Delete
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Render empty state
+        function renderEmptyState() {
+            const todoList = document.getElementById('todoList');
+            todoList.innerHTML = `
+                <div class="col-span-full py-16 text-center">
+                    <div class="relative inline-block mb-6">
+                        <!-- Animated gradient glow -->
+                        <div class="absolute inset-0 bg-gradient-to-r from-violet-500 via-purple-500 to-fuchsia-500 rounded-full blur-2xl opacity-30 animate-pulse-glow"></div>
+                        <div class="relative w-24 h-24 mx-auto rounded-full bg-gradient-to-br from-violet-100 to-purple-100 dark:from-violet-900/30 dark:to-purple-900/30 flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-12 h-12 text-violet-500">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5m8.25 3v6.75m0 0l-3-3m3 3l3-3M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+                            </svg>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-semibold text-slate-800 dark:text-slate-200 mb-2">No todos yet!</h3>
+                    <p class="text-slate-500 dark:text-slate-400 mb-6 max-w-md mx-auto">Start by creating your first task. It's easy - just click the button below and let's get productive!</p>
+                    <button onclick="openModal()" class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-violet-500 to-purple-500 text-white font-medium shadow-lg shadow-violet-500/30 hover:shadow-xl hover:shadow-violet-500/40 transition-all duration-200 hover:scale-105">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                        </svg>
+                        Create Your First Todo
+                    </button>
+                </div>
+            `;
+        }
+
+        // Toggle todo with animation
+        async function toggleTodoWithAnimation(id) {
+            const todo = todos.find(t => t.id === id);
+            if (!todo) return;
+
+            const isCompleting = !todo.completed;
+
+            if (isCompleting) {
+                // Trigger completion animation
+                const cardElement = document.getElementById(`todo-${id}`);
+                if (cardElement) {
+                    triggerCompletionAnimation(cardElement);
+                }
+            }
+
+            try {
+                const response = await fetch(`/api/todos/${id}/toggle`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Authorization': 'Bearer ' + localStorage.getItem('token')
+                    }
+                });
+
+                if (response.ok) {
+                    await loadTodos();
+                } else {
+                    showAlert('error', 'Failed to update todo');
+                    await loadTodos();
+                }
+            } catch (error) {
+                console.error('Error toggling todo:', error);
+                showAlert('error', 'An error occurred');
+                await loadTodos();
+            }
+        }
+
+        // Trigger completion animation
+        function triggerCompletionAnimation(cardElement) {
+            // Add glow animation
+            const innerCard = cardElement.querySelector('.todo-card');
+            if (innerCard) {
+                innerCard.classList.add('animate-card-glow');
+            }
+
+            // Create confetti
+            createConfetti(cardElement);
+
+            // After animation, slide away
+            setTimeout(() => {
+                if (innerCard) {
+                    innerCard.classList.add('animate-slide-away');
+                }
+            }, 600);
+        }
+
+        // Create confetti particles
+        function createConfetti(element) {
+            const colors = ['#8b5cf6', '#a855f7', '#ec4899', '#f43f5e', '#f59e0b', '#10b981', '#0ea5e9'];
+            const rect = element.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+
+            for (let i = 0; i < 30; i++) {
+                const confetti = document.createElement('div');
+                confetti.style.cssText = `
+                    position: fixed;
+                    left: ${centerX}px;
+                    top: ${centerY}px;
+                    width: ${Math.random() * 8 + 4}px;
+                    height: ${Math.random() * 8 + 4}px;
+                    background: ${colors[Math.floor(Math.random() * colors.length)]};
+                    border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+                    pointer-events: none;
+                    z-index: 1000;
+                `;
+
+                const angle = (Math.random() * 360) * (Math.PI / 180);
+                const velocity = Math.random() * 150 + 50;
+                const tx = Math.cos(angle) * velocity;
+                const ty = Math.sin(angle) * velocity - 100;
+
+                confetti.animate([
+                    { transform: 'translate(0, 0) rotate(0deg)', opacity: 1 },
+                    { transform: `translate(${tx}px, ${ty + 300}px) rotate(${Math.random() * 720}deg)`, opacity: 0 }
+                ], {
+                    duration: 1000 + Math.random() * 500,
+                    easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)'
+                });
+
+                document.body.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 2000);
+            }
+        }
+
+        // Modal functions
+        function openModal() {
+            const modal = document.getElementById('addTodoModal');
+            const content = document.getElementById('modalContent');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('addTodoModal');
+            const content = document.getElementById('modalContent');
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+            resetTodoForm();
+        }
+
+        // Update category selects
+        function updateCategorySelects() {
+            const todoSelect = document.getElementById('todoCategory');
+            const options = categories.map(cat => `<option value="${cat.id}">${escapeHtml(cat.name)}</option>`).join('');
+            todoSelect.innerHTML = '<option value="">No Category</option>' + options;
+        }
+
+        // Check authentication on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/login';
+                return;
+            }
+
+            // Set username from localStorage
+            const username = localStorage.getItem('username');
+            if (username) {
+                document.getElementById('headerUsername').textContent = username;
+            }
+
+            // Update greeting
+            updateGreeting();
+
+            // Load initial data
+            loadCategories();
+            loadTodos();
+
+            // Set up filter event listeners
+            document.getElementById('filterPriority').addEventListener('change', loadTodos);
+            document.getElementById('filterStatus').addEventListener('change', loadTodos);
+            document.getElementById('sortBy').addEventListener('change', loadTodos);
+
+            // Handle Enter key in category inputs
+            document.getElementById('quickCategoryName').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    quickAddCategory();
+                }
+            });
+            document.getElementById('quickCategoryNameDesktop').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    quickAddCategoryDesktop();
+                }
+            });
+
+            // Close modal on backdrop click
+            document.getElementById('addTodoModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeModal();
+                }
+            });
+        });
+
+        async function loadTodos() {
+            try {
+                const priority = document.getElementById('filterPriority').value;
+                const status = document.getElementById('filterStatus').value;
+                const sortBy = document.getElementById('sortBy').value;
+
+                let url = '/api/todos/?';
+                if (selectedCategory) url += `categoryId=${selectedCategory}&`;
+                if (priority) url += `priority=${priority}&`;
+                if (status) url += `completed=${status === 'completed'}&`;
+                if (sortBy) url += `sortBy=${sortBy}`;
+
+                const response = await fetch(url, {
+                    headers: {
+                        'Authorization': 'Bearer ' + localStorage.getItem('token')
+                    }
+                });
+
+                if (response.ok) {
+                    todos = await response.json();
+                    renderTodos();
+                } else if (response.status === 401) {
+                    logout();
+                }
+            } catch (error) {
+                console.error('Error loading todos:', error);
+                showAlert('error', 'Failed to load todos');
+            }
+        }
+
+        async function loadCategories() {
+            try {
+                const response = await fetch('/api/categories/', {
+                    headers: {
+                        'Authorization': 'Bearer ' + localStorage.getItem('token')
+                    }
+                });
+
+                if (response.ok) {
+                    categories = await response.json();
+                    renderCategoryChips();
+                    updateCategorySelects();
+                }
+            } catch (error) {
+                console.error('Error loading categories:', error);
+            }
+        }
+
+        async function saveTodo() {
+            const id = document.getElementById('todoId').value;
+            const title = document.getElementById('todoTitle').value.trim();
+            const description = document.getElementById('todoDescription').value.trim();
+            const priority = document.getElementById('todoPriority').value;
+            const categoryId = document.getElementById('todoCategory').value;
+            const dueDate = document.getElementById('todoDueDate').value;
+
+            if (!title) {
+                showAlert('error', 'Title is required');
+                return;
+            }
+
+            const todoData = {
+                title,
+                description,
+                priority,
+                categoryId: categoryId || null,
+                dueDate: dueDate || null
+            };
+
+            try {
+                const url = id ? `/api/todos/${id}/` : '/api/todos/';
+                const method = id ? 'PUT' : 'POST';
+
+                const response = await fetch(url, {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + localStorage.getItem('token')
+                    },
+                    body: JSON.stringify(todoData)
+                });
+
+                if (response.ok) {
+                    showAlert('success', id ? 'Todo updated successfully' : 'Todo created successfully');
+                    closeModal();
+                    resetTodoForm();
+                    loadTodos();
+                } else {
+                    const error = await response.json();
+                    showAlert('error', error.message || 'Failed to save todo');
+                }
+            } catch (error) {
+                console.error('Error saving todo:', error);
+                showAlert('error', 'An error occurred while saving the todo');
+            }
+        }
+
+        function editTodo(id) {
+            const todo = todos.find(t => t.id === id);
+            if (!todo) return;
+
+            document.getElementById('todoId').value = todo.id;
+            document.getElementById('todoTitle').value = todo.title;
+            document.getElementById('todoDescription').value = todo.description || '';
+            document.getElementById('todoPriority').value = todo.priority;
+            document.getElementById('todoCategory').value = todo.category?.id || '';
+            document.getElementById('todoDueDate').value = todo.dueDate || '';
+
+            document.getElementById('todoModalTitle').textContent = 'Edit Todo';
+
+            openModal();
+        }
+
+        async function deleteTodo(id) {
+            if (!confirm('Are you sure you want to delete this todo?')) return;
+
+            try {
+                const response = await fetch(`/api/todos/${id}/`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': 'Bearer ' + localStorage.getItem('token')
+                    }
+                });
+
+                if (response.ok) {
+                    showAlert('success', 'Todo deleted successfully');
+                    loadTodos();
+                } else {
+                    showAlert('error', 'Failed to delete todo');
+                }
+            } catch (error) {
+                console.error('Error deleting todo:', error);
+                showAlert('error', 'An error occurred while deleting the todo');
+            }
+        }
+
+        function resetTodoForm() {
+            document.getElementById('todoForm').reset();
+            document.getElementById('todoId').value = '';
+            document.getElementById('todoModalTitle').textContent = 'Add New Todo';
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('username');
+            window.location.href = '/login';
+        }
+
+        function showAlert(type, message) {
+            const alertContainer = document.getElementById('alertContainer');
+            const alertConfig = {
+                'success': {
+                    bg: 'bg-emerald-500',
+                    icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />`
+                },
+                'error': {
+                    bg: 'bg-rose-500',
+                    icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />`
+                },
+                'danger': {
+                    bg: 'bg-rose-500',
+                    icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />`
+                }
+            };
+
+            const config = alertConfig[type] || alertConfig['error'];
+
+            alertContainer.innerHTML = `
+                <div class="flex items-center justify-between ${config.bg} text-white rounded-2xl px-5 py-4 shadow-lg shadow-${config.bg}/30 animate-float-in" role="alert">
+                    <div class="flex items-center gap-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
+                            ${config.icon}
+                        </svg>
+                        <span class="font-medium">${message}</span>
+                    </div>
+                    <button type="button" onclick="this.parentElement.remove()" class="hover:bg-white/20 rounded-lg p-1 transition-colors" aria-label="Close">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            `;
+            setTimeout(() => {
+                const alert = alertContainer.querySelector('div');
+                if (alert) alert.remove();
+            }, 5000);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+        }
+    </script>
+</body>
+</html>

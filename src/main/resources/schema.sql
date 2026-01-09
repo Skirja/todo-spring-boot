@@ -1,0 +1,27 @@
+-- Database Schema Reference for Todo Application
+--
+-- NOTE: This file is for documentation purposes only.
+-- Hibernate ddl-auto=update in application.properties will automatically
+-- create and update the database schema based on @Entity classes.
+--
+-- Database: todo_db (MySQL)
+--
+-- Expected schema structure (auto-created by Hibernate):
+--
+-- CREATE TABLE todo_items (
+--     id BIGINT PRIMARY KEY AUTO_INCREMENT,
+--     title VARCHAR(255) NOT NULL,
+--     description VARCHAR(1000),
+--     completed BOOLEAN DEFAULT FALSE,
+--     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+--     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+-- );
+--
+-- The actual table structure may vary based on the @Entity classes defined in the application.
+-- Hibernate will automatically create/modify tables on application startup.
+
+-- Additional configuration notes:
+-- - Database URL: jdbc:mysql://localhost:3306/todo_db?createDatabaseIfNotExist=true
+-- - Hibernate will create the 'todo_db' database if it doesn't exist
+-- - Tables are auto-created/updated based on entity classes
+-- - Use this file as a reference for understanding the expected schema

@@ -1,0 +1,138 @@
+/* Custom Styles for Todo App - Tailwind CSS Compatible */
+
+/* Keyframe animations */
+@keyframes slideIn {
+    from {
+        transform: translateY(-10px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(20px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Custom scrollbar styling */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+/* Firefox scrollbar */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 #f1f5f9;
+}
+
+/* Smooth transitions for interactive elements */
+.todo-item,
+.card-hover,
+.btn-hover {
+    transition: all 0.2s ease;
+}
+
+/* Todo item hover effect */
+.todo-item:hover {
+    transform: translateX(4px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Priority badge colors (fallback/extension) */
+.badge-LOW {
+    background-color: #d1fae5;
+    color: #065f46;
+}
+
+.badge-MEDIUM {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.badge-HIGH {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+/* Modal animations */
+.modal-overlay {
+    animation: fadeIn 0.2s ease;
+}
+
+.modal-content {
+    animation: slideUp 0.3s ease;
+}
+
+/* Alert animations */
+.alert-slide-in {
+    animation: slideIn 0.3s ease;
+}
+
+/* Form focus enhancements */
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+}
+
+/* Loading spinner */
+.spinner {
+    border: 3px solid #f3f4f6;
+    border-top: 3px solid #6366f1;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    animation: spin 1s linear infinite;
+}
+
+/* Checkbox custom styling */
+input[type="checkbox"] {
+    cursor: pointer;
+    accent-color: #6366f1;
+}
+
+/* Category color indicators */
+.category-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+}
